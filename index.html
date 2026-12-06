@@ -1,0 +1,12 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Автосервис · Автосервис</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#171c1b;color:#f5f4ed;font:18px/1.5 Inter,Arial,sans-serif}main{max-width:1000px;margin:auto;padding:6vw}header{border-bottom:1px solid #66716b;padding-bottom:18px;color:#bded92}h1{font-size:clamp(46px,8vw,100px);line-height:1;margin:1em 0 .4em;overflow-wrap:anywhere}section{margin:55px 0;background:#252e29;padding:30px;border-radius:12px}li{margin:10px 0}footer{color:#bfd0c2}</style>
+<main><header>Демонстрационный сайт автосервиса</header><h1>Автосервис</h1><p>Обслуживание и ремонт автомобилей</p><section><h2>С чем можно обратиться</h2><ul><li>Диагностика автомобиля</li><li>Техническое обслуживание</li><li>Ремонт ходовой части</li></ul></section><footer>Пример наполнения. Перечень услуг и контакты согласуем перед публикацией.</footer></main><script>
+const details = new URLSearchParams(location.hash.slice(1));
+const name = details.get('name');
+const address = details.get('address');
+if (name) {
+  document.querySelector('h1').textContent = name;
+  document.title = name + ' · Автосервис';
+}
+if (address) document.querySelector('main > p').textContent = address;
+</script></html>
