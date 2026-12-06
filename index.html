@@ -16,7 +16,23 @@ let seed=0;for(const letter of name)seed=(seed*31+letter.charCodeAt(0))>>>0;
 document.body.style.setProperty('--accent',/^#[0-9a-f]{6}$/i.test(data.color)?data.color:['#ed915b','#76c5df','#aace74','#bea2d9'][seed%4]);
 byId('title').textContent=name;document.title=name+' · Автосервис';byId('city').textContent=data.city||'';
 byId('specialty').textContent=data.specialty||(data.services||'').split('\n').slice(0,2).join(' · ');
-if(https(data.logo))byId('brand').prepend(photo(https(data.logo),'Логотип '+name));
+if(https(data.logo)){
+ byId('brand').prepend(photo(https(data.logo),'Логотип '+name));
+ if(!/^#[0-9a-f]{6}$/i.test(data.color||'')){
+  const sample=new Image();sample.crossOrigin='anonymous';
+  sample.onload=()=>{
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
+   const ctx=canvas.getContext('2d');ctx.drawImage(sample,0,0,32,32);
+   const pixels=ctx.getImageData(0,0,32,32).data,counts=new Map();
+   for(let i=0;i<pixels.length;i+=4){
+    const rgb=Array.from(pixels.slice(i,i+3));if(pixels[i+3]<180 || Math.max(...rgb)-Math.min(...rgb)<45)continue;
+    const key=rgb.map(v=>Math.min(255,Math.round(v/32)*32)).join(',');counts.set(key,1+(counts.get(key)||0));
+   }
+   const best=[...counts].sort((a,b)=>b[1]-a[1])[0];
+   if(best)document.body.style.setProperty('--accent','rgb('+best[0]+')');
+  };sample.src=data.logo;
+ }
+}
 if(/^[a-z][a-z0-9_]{3,31}$/i.test(data.telegram||'')){const a=element('a','Обсудить ремонт в Telegram');a.href='https://t.me/'+data.telegram;a.className='cta';byId('action').append(a)}
 if(https(data.cover)){const img=photo(https(data.cover),'Мастерская '+name);img.className='wide';byId('body').append(img)}
 if(data.services||data.prices){const box=section('Услуги и стоимость');for(const line of [data.services,data.prices].filter(Boolean).join('\n').split('\n').filter(Boolean)){const row=element('div',line);row.className='line';box.append(row)}if(!data.prices)box.append(element('p','Стоимость можно уточнить в мастерской.'))}
