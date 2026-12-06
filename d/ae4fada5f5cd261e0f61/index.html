@@ -1,0 +1,41 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Автосервис · демосайт</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111719;color:#f6f7f3;font:17px/1.55 Inter,Arial,sans-serif;--accent:#94dec5}main{max-width:1120px;padding:24px clamp(18px,5vw,70px) 60px;margin:auto}header{border-top:5px solid var(--accent);border-bottom:1px solid #435055;padding:16px 0;display:flex;align-items:center;gap:14px}header img{max-height:56px;max-width:120px}.hero{padding:7vh 0 4vh}h1{font-size:clamp(44px,9vw,100px);line-height:1;letter-spacing:-.05em;margin:.2em 0;overflow-wrap:anywhere}h2{font-size:28px;margin:0 0 16px}.section{border-top:1px solid #435055;padding:28px 0}a{color:inherit;text-underline-offset:4px}a.cta{display:inline-block;background:white;color:#101619;border-left:8px solid var(--accent);border-radius:4px;padding:10px 18px;font-weight:bold;text-decoration:none}.wide{width:100%;max-height:470px;object-fit:cover;border-radius:8px}p{white-space:pre-line}.line{padding:12px 0;border-bottom:1px solid #344044}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}figure{margin:0}figure img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px}figcaption{padding:6px 0}footer{color:#bec9cc}button,a{touch-action:manipulation}
+</style><main><header id="brand">Демонстрационный сайт автосервиса</header><div class="hero"><span id="city"></span><h1 id="title">Автосервис</h1><p id="specialty"></p><span id="action"></span></div><div id="body"></div><footer>Демонстрационная версия</footer></main>
+<script id="data" type="application/json">{"specialty": "Автоэлектрика и диагностика", "color": "#f39644", "prices": "Учебный пример · диагностика от 1 500 ₽", "works": "Пример оформления работы · диагностика цепи питания", "directions": "Пример ориентира · въезд со двора", "name": "Учебная мастерская «Контур»", "address": "Демонстрационный адрес"}</script>
+<script>
+const data=Object.assign(Object.create(null),JSON.parse(document.getElementById('data').textContent),Object.fromEntries(new URLSearchParams(location.hash.slice(1))));
+const byId=id=>document.getElementById(id);
+function element(tag,text){const node=document.createElement(tag);node.textContent=text||'';return node}
+function https(value){try{const u=new URL(value);return u.protocol==='https:'?u.href:''}catch{return ''}}
+function section(title){const block=element('section');block.className='section';block.append(element('h2',title));byId('body').append(block);return block}
+function photo(url,label){const img=element('img');img.src=url;img.alt=label;img.loading='lazy';img.onerror=()=>img.remove();return img}
+const name=data.name||'Автосервис';
+let seed=0;for(const letter of name)seed=(seed*31+letter.charCodeAt(0))>>>0;
+document.body.style.setProperty('--accent',/^#[0-9a-f]{6}$/i.test(data.color)?data.color:['#ed915b','#76c5df','#aace74','#bea2d9'][seed%4]);
+byId('title').textContent=name;document.title=name+' · Автосервис';byId('city').textContent=data.city||'';
+byId('specialty').textContent=data.specialty||(data.services||'').split('\n').slice(0,2).join(' · ');
+if(https(data.logo)){
+ byId('brand').prepend(photo(https(data.logo),'Логотип '+name));
+ if(!/^#[0-9a-f]{6}$/i.test(data.color||'')){
+  const sample=new Image();sample.crossOrigin='anonymous';
+  sample.onload=()=>{
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
+   const ctx=canvas.getContext('2d');ctx.drawImage(sample,0,0,32,32);
+   const pixels=ctx.getImageData(0,0,32,32).data,counts=new Map();
+   for(let i=0;i<pixels.length;i+=4){
+    const rgb=Array.from(pixels.slice(i,i+3));if(pixels[i+3]<180 || Math.max(...rgb)-Math.min(...rgb)<45)continue;
+    const key=rgb.map(v=>Math.min(255,Math.round(v/32)*32)).join(',');counts.set(key,1+(counts.get(key)||0));
+   }
+   const best=[...counts].sort((a,b)=>b[1]-a[1])[0];
+   if(best)document.body.style.setProperty('--accent','rgb('+best[0]+')');
+  };sample.src=data.logo;
+ }
+}
+if(/^[a-z][a-z0-9_]{3,31}$/i.test(data.telegram||'')){const a=element('a','Обсудить ремонт в Telegram');a.href='https://t.me/'+data.telegram;a.className='cta';byId('action').append(a)}
+if(https(data.cover)){const img=photo(https(data.cover),'Мастерская '+name);img.className='wide';byId('body').append(img)}
+if(data.services||data.prices){const box=section('Услуги и стоимость');for(const line of [data.services,data.prices].filter(Boolean).join('\n').split('\n').filter(Boolean)){const row=element('div',line);row.className='line';box.append(row)}if(!data.prices)box.append(element('p','Стоимость можно уточнить в мастерской.'))}
+if(data.works){const grid=element('div');grid.className='gallery';section('Работы мастерской').append(grid);for(const line of data.works.split('\n').filter(Boolean)){const [label,url]=line.split('|').map(s=>s.trim());const fig=element('figure');if(https(url))fig.append(photo(https(url),label));fig.append(element('figcaption',label));grid.append(fig)}}
+if(data.address||data.hours||data.phone||data.directions){const box=section('Как нас найти');for(const value of [data.address,data.directions,data.hours,data.phone])if(value)box.append(element('p',value));if(/^https:\/\/2gis\.ru\/firm\/\d+$/.test(data.source||'')){const a=element('a','Маршрут в 2ГИС');a.href=data.source;box.append(a)}}
+</script></html>
